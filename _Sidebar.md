@@ -1,3 +1,3 @@
 - [Home](https://github.com/MadLadSquad/UntitledExec/wiki/Home)
-- Installation
-- Usage and Configuration
+- [Installation and Config](https://github.com/MadLadSquad/UntitledExec/wiki/Installation)
+- [Usage]()
