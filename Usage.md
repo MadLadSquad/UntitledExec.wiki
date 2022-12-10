@@ -20,7 +20,7 @@ class ScriptRunner
 {
 public:
     // Given an array, will start executing the script, will return -1 on failure
-    int init(char* const* args, uint32_t size) noexcept;
+    int init(char* const* args, bool bOpenStderrPipe = false, bool bOpenStdoutPipe = false, bool bOpenStdinPipe = false) noexcept;
     
     // Updates the buffer stream, call this with true the first time
     void update(bool bFirst = false) noexcept;
@@ -42,14 +42,15 @@ public:
     // Terminates the process, use the destroy functions after calling terminate!
     void terminate() noexcept;
 
-    // Read from STDOUT, STDIN and STDERR
-    bool read(UExecStreams stream, std::string& buffer, size_t size, size_t& bytesRead) noexcept;
+    // Read from the standard streams of the child
+    bool readSTDOUT(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
+    bool readSTDERR(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
     
-    // Write to STDOUT, STDIN and STDERR
+    // Write to the child's STDIN
     bool write(UExecStreams stream, std::string& buffer, size_t size, size_t& bytesWritten) noexcept;
 };
 ```
-The `init` function takes the same arguments like `execandwait` but has an additional argument of `size`. The size argument simply pre-initializes the size of the string buffer used to capture the data from the pipes. It returns the same result as `execandwait`
+The `init` function takes the same arguments like `execandwait` but has an additional argument of `size`. The other arguments are default booleans that toggle different pipes on(STDIN, STDOUT, STDERR). The `init` function returns the same result as `execandwait`.
 
 The `update` function updates the buffer stream. If it's the first time you run this function for this given instance, pass in `true` as an argument because updates need special initialization
 
@@ -66,20 +67,11 @@ The `terminate` function simply terminates the process at any point of its execu
 #### Reading and writing from and to streams
 You can easily read and write to the child's streams by using the `read` and `write` member functions. They look like this
 ```cpp
-bool read(UExecStreams stream, uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
+bool readSTDOUT(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
+bool readSTDERR(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
 bool write(UExecStreams stream, uexecstring& buffer, size_t size, size_t& bytesWritten) noexcept;
 ```
-They take an argument to specify the stream, the string buffer to use, the size to read, the number of bytes read/writen and returns a bool to check it it was successful
-
-The `UExecStreams` enum defines which string to use and looks like this
-```cpp
-enum UExecStreams
-{
-    UEXEC_STREAM_STD_OUT,
-    UEXEC_STREAM_STD_IN,
-    UEXEC_STREAM_STD_ERR,
-};
-```
+The first 2 functions simply write to the Child process' STDERR or STDOUT. The 3rd function writes to the child's STDIN. To function you must have initialized
 
 ## C API
 Coming soon!
