@@ -6,6 +6,9 @@ The setup for C++ is to simply include all headers and source files under the co
 ## C
 For C you need to add all the header and source files for C++ but also add the ones under the `C` folder. Additionally you might want to add these files to a static or shared library if you want a strictly C project
 
+## Dependencies
+On Unix based systems, you need to link to the `util` library if you get linker errors for missing system libraries. As of the time of writing, this is not required on Linux
+
 ## Configuration
 There are a couple of compile time configuration options you can toggle
 
