@@ -23,38 +23,30 @@ public:
     int init(char* const* args, bool bOpenStderrPipe = false, bool bOpenStdoutPipe = false, bool bOpenStdinPipe = false) noexcept;
     
     // Updates the buffer stream, call this with true the first time
-    void update(bool bFirst = false) noexcept;
-    
-    // Will update the size of the buffer
-    void updateBufferSize() noexcept;
-    
+    void update() noexcept;
     // Destroys the runner
     void destroy() noexcept;
-    
-    [[nodiscard]] bool valid() const noexcept;
-    // Makes the runner reusable
     void destroyForReuse() noexcept;
-    
+
+    [[nodiscard]] bool valid() const noexcept;
     [[nodiscard]] bool finished() const noexcept;
     [[nodiscard]] bool startable() const noexcept;
-    std::vector<uexecstring>& data() noexcept;
 
     // Terminates the process, use the destroy functions after calling terminate!
     void terminate() noexcept;
 
-    // Read from the standard streams of the child
+    // Read from STDOUT, STDIN and STDERR
     bool readSTDOUT(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
     bool readSTDERR(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
-    
-    // Write to the child's STDIN
-    bool write(UExecStreams stream, std::string& buffer, size_t size, size_t& bytesWritten) noexcept;
+
+    // Write to STDOUT, STDIN and STDERR
+    bool write(uexecstring& buffer, size_t size, size_t& bytesWritten) noexcept;
 };
 ```
-The `init` function takes the same arguments like `execandwait` but has an additional argument of `size`. The other arguments are default booleans that toggle different pipes on(STDIN, STDOUT, STDERR). The `init` function returns the same result as `execandwait`.
+The `init` function takes the same arguments like `execandwait` but it has additional arguments. These additional arguments are default booleans that toggle different pipes on(STDIN, STDOUT, STDERR). The `init` function returns the same result as `execandwait`.
 
-The `update` function updates the buffer stream. If it's the first time you run this function for this given instance, pass in `true` as an argument because updates need special initialization
-
-The `updateBufferSize` function simply clears the buffer and reinitializes it to the buffer size
+The `update` function updates the runner, run this at any point you want, this simply checks if the child is still alive. It's important to
+really check if 
 
 The `destroy` function simply destroys the runner, but does not reinitialize it, to do that you need to call `destroyForReuse`
 
@@ -74,4 +66,80 @@ bool write(UExecStreams stream, uexecstring& buffer, size_t size, size_t& bytesW
 The first 2 functions simply write to the Child process' STDERR or STDOUT. The 3rd function writes to the child's STDIN. To function you must have initialized
 
 ## C API
-Coming soon!
+There are 2 ways to use the C API, the first one is to use it like the C++ one by compiling the library and using the header file. 
+
+To compile as a C library, compile all files including the ones under the `C` folder. Next include the `C/cuexec.h` and start using the API.
+
+The functions in the header look like this:
+```cpp
+int uexec_execandwait(char* const* command);
+
+// Given an array, will start executing the script, will return -1 on failure
+int uexec_runner_init(RunnerData* data, char* const* args, bool bOpenStderrPipe, bool bOpenStdoutPipe, bool bOpenStdinPipe);
+
+// Updates the buffer stream, call this with true the first time
+void uexec_runner_update(RunnerData* data);
+
+// Destroys the runner
+void uexec_runner_destroy(RunnerData* data);
+bool uexec_runner_valid(RunnerData* data);
+
+// Makes the runner reusable
+void uexec_runner_destroyForReuse(RunnerData* data);
+bool uexec_runner_finished(RunnerData* data);
+bool uexec_runner_startable(RunnerData* data);
+
+// Terminates the process, use the destroy functions after calling terminate!
+void uexec_runner_terminate(RunnerData* data);
+
+// Read from STDOUT, STDIN and STDERR
+bool uexec_runner_readSTDOUT(RunnerData* data, char* buffer, size_t size, size_t* bytesRead);
+bool uexec_runner_readSTDERR(RunnerData* data, char* buffer, size_t size, size_t* bytesRead);
+
+// Write to STDOUT, STDIN and STDERR
+bool uexec_runner_write(RunnerData* data, const char* buffer, size_t size, size_t* bytesWritten);
+```
+as you can see the C API is the same as the C++ one but instead of using a class we use simple functions that take a data struct that contains the data used by the class. Because the C API is just a simple wrapper.
+
+## Examples
+Here is an example of the C++ API
+```cpp
+void execfunc()
+{
+    char* const args[] = { (char*)"./testingdt", nullptr };
+    uexec::ScriptRunner runner{};
+    runner.init(args, false, true, false);
+    runner.update();
+
+    std::string buff;
+    buff.resize(256);
+    size_t bytes = 0;
+    std::this_thread::sleep_for(std::chrono::seconds(2));
+    runner.readSTDOUT(buff, buff.size(), bytes);
+    buff.erase(bytes);
+    std::cout << bytes << std::endl;
+    std::cout << buff << std::endl;
+}
+```
+
+Here is an example of the C API
+```cpp
+void execfunc()
+{
+    char* const args[] = { (char*)"./testingdt", nullptr };
+    RunnerData data{};
+    uexec_runner_init(&data, args, false, true, false);
+    uexec_runner_update(&data);
+
+    std::string buff;
+    buff.resize(256);
+    size_t bytes = 0;
+
+    std::this_thread::sleep_for(std::chrono::seconds(2));
+    uexec_runner_readSTDOUT(&data, buff.data(), buff.size(), &bytes);
+    buff.erase(bytes);
+    std::cout << bytes << std::endl;
+    std::cout << buff << std::endl;
+}
+```
+while this is written in C++, it's still using the C API and there will be no difference if you replaced the calls to standard libraries
