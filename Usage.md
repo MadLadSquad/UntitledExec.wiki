@@ -101,6 +101,10 @@ bool uexec_runner_write(RunnerData* data, const char* buffer, size_t size, size_
 ```
 as you can see the C API is the same as the C++ one but instead of using a class we use simple functions that take a data struct that contains the data used by the class. Because the C API is just a simple wrapper.
 
+---
+
+The other way to use it is to forgo header files and simply load functions dynamically at runtime using functions like `dlsym`. MadLadSquad offers a cross-platform library that offers this functionality, the [UntitledRuntimeLibraryLoader](https://github.com/MadLadSquad/UntitledRuntimeLibraryLoader)
+
 ## Examples
 Here is an example of the C++ API
 ```cpp
