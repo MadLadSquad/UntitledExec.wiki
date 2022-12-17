@@ -148,6 +148,28 @@ void execfunc()
 ```
 while this is written in C++, it's still using the C API and there will be no difference if you replaced the calls to standard libraries
 
+### Handling process termination and reusing runners
+In this example we'll use the C++ API but as you have seen the C API uses basically the same function names so it shouldn't be an issue
+
+One issue you might often face is handling of process termination and reusing runners. Generally the library is pretty ambiguous about that
+type of functionality so here, we'll detail it
+
+---
+
+When the child exits there are 2 scenarios: 
+1. You explicitly terminated a process by calling the `terminate()` function 
+1. The application finished by itself. 
+
+As said here, to terminate a process we use the `terminate()` function. If an application exits by itself you generally don't have to do anything except check for its state. It's generally a good idea to do state checks on the process whenever you can.
+
+State checks are simple, simply query the `finished()` function at a good interval. If the function returned `true` then the process is still running. If `false` call the `destroy` or `destroyForReuse` functions. 
+
+The `destroy` function can be called even if the process hasn't ended execution, in this case it calls `terminate()`. The function basically puts the class in an unusable state. To check if it's in this state, you can use the `valid()` function. If it is and you want to reuse the process call `destroyForReuse()` which will reinitialize the class and will mark it as a valid one. After that you can call `init` again
+
+The `destroyForReuse` function as said before re-initializes the process so that it can be reused. Under the hood it checks if the process has finished execution, if it hasn't calls destroy and then re-initializes everything in the class
+
+Since `destroyForReuse` resets all flags to be valid instead of checking for validity you can use the `startable()` function which can also be used to differentiate between newly created runners and reused runners, since the `init` function resets the `startable` flag internally but `destroyForReuse` enables it
+
 ## Unix notes and possible unexpected behaviour
 ### Unmanaged child processes stop execution whenever a function from the UntitledExec library is called
 If you know how Unix operates you know that the job of this library is to run `fork` and `exec`. Well if you have ever wondered why creating a process on Unix based systems is using a function called `fork`, it's because under the hood a process is like a thread that executes the same assembly from the time the application forked but has a different memory space. 
