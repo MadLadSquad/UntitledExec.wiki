@@ -15,5 +15,5 @@ There are a couple of compile time configuration options you can toggle
 ### UEXEC_CUSTOM_STRING macro
 By default we use C++' `std::string` internally but if you want to use a custom string type, you can define the `UEXEC_CUSTOM_STRING` macro to be equal to your custom string's type. Next, you want to define the `UEXEC_CUSTOM_STRING_INCLUDE` which should contain the name of your header file
 
-### UEXEC_API_EXPORT macro
-You can define the `UEXEC_API_EXPORT` macro in case you compile this as part of a shared library and want to export the symbols
+### Exporting functions out of DLL boundaries
+If you want to export the symbols from the library out of a DLL simply define the `UVK_LOG_EXPORT_FROM_LIBRARY` macro. Then when building the library make sure the macro `UVK_LIB_COMPILE` is enabled
