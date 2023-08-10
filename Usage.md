@@ -1,5 +1,6 @@
 ## C++ API
 The C++ API has 2 ways of executing your program:
+
 1. Using the `execandwait` function
 1. Using the `ScriptRunner` class
 
@@ -157,6 +158,7 @@ type of functionality so here, we'll detail it
 ---
 
 When the child exits there are 2 scenarios: 
+
 1. You explicitly terminated a process by calling the `terminate()` function 
 1. The application finished by itself. 
 
