@@ -44,7 +44,7 @@ public:
     bool write(uexecstring& buffer, size_t size, size_t& bytesWritten) noexcept;
 };
 ```
-The `init` function takes the same arguments like `execandwait` but it has additional arguments. These additional arguments are default booleans that toggle different pipes on(STDIN, STDOUT, STDERR). The `init` function returns the same result as `execandwait`.
+The `init` function takes the same arguments as `execandwait` but it has additional arguments. These additional arguments are default booleans that toggle different pipes on(STDIN, STDOUT, STDERR). The `init` function returns the same result as `execandwait`.
 
 The `update` function updates the runner, run this at any point you want, this simply checks if the child is still alive. It's important to
 really check if 
@@ -150,7 +150,7 @@ void execfunc()
 while this is written in C++, it's still using the C API and there will be no difference if you replaced the calls to standard libraries
 
 ### Handling process termination and reusing runners
-In this example we'll use the C++ API but as you have seen the C API uses basically the same function names so it shouldn't be an issue
+In this example we'll use the C++ API but as you have seen the C API uses basically the same function names, so it shouldn't be an issue
 
 One issue you might often face is handling of process termination and reusing runners. Generally the library is pretty ambiguous about that
 type of functionality so here, we'll detail it
@@ -166,7 +166,7 @@ As said here, to terminate a process we use the `terminate()` function. If an ap
 
 State checks are simple, simply query the `finished()` function at a good interval. If the function returned `true` then the process is still running. If `false` call the `destroy` or `destroyForReuse` functions. 
 
-The `destroy` function can be called even if the process hasn't ended execution, in this case it calls `terminate()`. The function basically puts the class in an unusable state. To check if it's in this state, you can use the `valid()` function. If it is and you want to reuse the process call `destroyForReuse()` which will reinitialize the class and will mark it as a valid one. After that you can call `init` again
+The `destroy` function can be called even if the process hasn't ended execution, in this case it calls `terminate()`. The function basically puts the class in an unusable state. To check if it's in this state, you can use the `valid()` function. If it is, and you want to reuse the process call `destroyForReuse()` which will reinitialize the class and will mark it as a valid one. After that you can call `init` again
 
 The `destroyForReuse` function as said before re-initializes the process so that it can be reused. Under the hood it checks if the process has finished execution, if it hasn't calls destroy and then re-initializes everything in the class
 
@@ -178,5 +178,5 @@ If you know how Unix operates you know that the job of this library is to run `f
 
 Why is this important to mention here? Well our Unix API has a `PID` manager that keeps track of active process IDs, however the issue comes when your application forks. In most cases you are probably going to make your application use fork in a way where the child is always busy so that no further assembly is executed, however if this isn't the case our library WILL break your unmanaged child's functionality.
 
-Why is that? Because we want all processes to be created under the master process, we have specific code that guards all our Unix API from execution from child processes. In practice we don't know how to manage your unmanaged slave, so instead we will directly kick it into an infinite loop. Keep this in mind if you think of having unmanaged children that can access the code
+Why is that? Because we want all processes to be created under the master process, we have specific code that guards all our Unix API from execution from child processes. In practice, we don't know how to manage your unmanaged slave, so instead we will directly kick it into an infinite loop. Keep this in mind if you think of having unmanaged children that can access the code
 
