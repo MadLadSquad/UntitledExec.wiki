@@ -10,9 +10,9 @@ The `execandwait` function under the `uexec` namespace takes a null-terminated a
 char* const arr[] = { "test.exe", nullptr };
 auto result = uexec::execandwait(arr);
 ```
-The function will find the `test.exe` executable in the system's path, and will run execute it as a background process.
+The function will find the `test.exe` executable in the system's path and will execute it as a background process.
 
-The return value is an integer, if equal to -1, there is an error, else it returns 0 on success.
+The return value is an integer; if equal to -1, there is an error, otherwise it returns 0 on success.
 
 ### The `ScriptRunner` class
 The `ScriptRunner` class has the following members:
@@ -46,23 +46,23 @@ public:
 ```
 The member functions work like this:
 
-1. The `init` function takes the same arguments as `execandwait`, but it has additional arguments. These additional arguments are default booleans that toggle different pipes on(STDIN, STDOUT, STDERR). The `init` function returns the same result as `execandwait`.
+1. The `init` function takes the same arguments as `execandwait`, but it has additional arguments. These additional arguments are default booleans that toggle different pipes on (STDIN, STDOUT, STDERR). The `init` function returns the same result as `execandwait`.
 1. The `update` function updates the runner. Run this at any point you want. This simply checks if the child is still alive. It's important to call this quite frequently.
 1. The `destroy` function simply destroys the runner, but does not reinitialise it.
 1. The `destroyForReuse` function destroys the runner and reinitialises it.
-1. The `valid` function returns a bool that you can use to check it the runner is valid.
-1. The `finished` function returns a boolean, that you can use to check, whether the program ended its execution.
+1. The `valid` function returns a bool that you can use to check if the runner is valid.
+1. The `finished` function returns a boolean that you can use to check whether the program ended its execution.
 1. On the contrary, the `startable` function returns whether you can start a new process from the runner.
 1. The `terminate` function simply terminates the process at any point of its execution.
 
 #### Reading and writing from and to streams
-You can easily read and write to the child's streams by using the `read` and `write` member functions. They look like this
+You can easily read and write to the child's streams by using the `read` and `write` member functions. They look like this:
 ```cpp
 bool readSTDOUT(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
 bool readSTDERR(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
 bool write(UExecStreams stream, uexecstring& buffer, size_t size, size_t& bytesWritten) noexcept;
 ```
-The first 2 functions simply write to the child process' STDERR or STDOUT. The 3rd function writes to the child's STDIN. For these to function, you must have initialised the runner
+The first 2 functions simply read from the child process's STDERR or STDOUT. The 3rd function writes to the child's STDIN. For these to function, you must have initialised the runner
 with the needed pipes.
 
 ## C API
@@ -106,7 +106,7 @@ As you can see, the C API is the same as the C++ one, but instead of using a cla
 
 ---
 
-The other way to use it is to forgo header files and simply load functions dynamically at runtime, using functions like `dlsym`. [MadLadSquad](https://madladsquad.com) offers a cross-platform library that offers this functionality, the [UntitledRuntimeLibraryLoader](https://github.com/MadLadSquad/UntitledRuntimeLibraryLoader).
+The other way to use it is to forgo header files and simply load functions dynamically at runtime, using functions like `dlsym`. [MadLadSquad](https://madladsquad.com) offers a cross-platform library that provides this functionality, the [UntitledRuntimeLibraryLoader](https://github.com/MadLadSquad/UntitledRuntimeLibraryLoader).
 
 ## Examples
 Here is an example for the C++ API:
@@ -152,33 +152,33 @@ void execfunc()
 While this is written in C++, it's still using the C API. There will be no difference if you replaced the calls to the C++ standard library with the C standard library.
 
 ### Handling process termination and reusing runners
-In this examplem, we'll use the C++ API, but as you have seen, the C API uses basically the same function names, so it shouldn't be an issue to port to C.
+In this example, we'll use the C++ API, but as you have seen, the C API uses basically the same function names, so it shouldn't be an issue to port to C.
 
-One issue you might often face is handling of process termination and reusing runners. Generally the library is pretty ambiguous about that
-type of functionality so here, we'll detail it.
+One issue you might often face is the handling of process termination and reusing runners. Generally, the library is pretty ambiguous about that
+type of functionality, so here we'll detail it.
 
 ---
 
-When the child exits there are 2 scenarios:
+When the child exits, there are 2 scenarios:
 
 1. You explicitly terminated a process by calling the `terminate()` function
 1. The application finished by itself.
 
-As said here, to terminate a process we use the `terminate()` function. If an application exits by itself you generally don't have to do anything except check for its state. It's generally a good idea to do state checks on the process whenever you can.
+As said here, to terminate a process we use the `terminate()` function. If an application exits by itself, you generally don't have to do anything except check for its state. It's generally a good idea to do state checks on the process whenever you can.
 
-State checks are simple, simply query the `finished()` function at a good interval. If the function returned `true` then the process is still running. If `false` call the `destroy` or `destroyForReuse` functions.
+State checks are simple: simply query the `finished()` function at a good interval. If the function returned `true`, then the process is still running. If `false`, call the `destroy` or `destroyForReuse` functions.
 
-The `destroy` function can be called even if the process hasn't ended execution. In this case, it calls `terminate()`. The function basically puts the class in an unusable state. To check if it's in this state, you can use the `valid()` function. If it is valid, and you want to reuse the process, call `destroyForReuse()`. It will reinitialise the class and will mark it as a valid one. After that, you can call `init` again
+The `destroy` function can be called even if the process hasn't ended execution. In this case, it calls `terminate()`. The function basically puts the class in an unusable state. To check if it's in this state, you can use the `valid()` function. If it is valid and you want to reuse the process, call `destroyForReuse()`. It will reinitialise the class and will mark it as a valid one. After that, you can call `init` again.
 
-The `destroyForReuse` function as said before, re-initialises the process so that it can be reused. Under the hood, it checks if the process has finished execution, if it hasn't, it calls `destroy` and then re-initialises everything in the class.
+The `destroyForReuse` function, as said before, re-initialises the process so that it can be reused. Under the hood, it checks if the process has finished execution; if it hasn't, it calls `destroy` and then re-initialises everything in the class.
 
 Since `destroyForReuse` resets all flags to be valid instead of checking for validity, you can use the `startable()` function, which can also be used to differentiate between newly created runners and reused runners, since the `init` function resets the `startable` flag internally but `destroyForReuse` enables it.
 
 ## Unix notes and possible unexpected behaviour
 ### Unmanaged child processes stop execution whenever a function from the UntitledExec library is called
-If you know how Unix operates, you know that the job of this library is to run `fork` and `exec`. Well, if you have ever wondered why creating a process on Unix based systems is using a function called `fork`, it's because under the hood, a process is like a thread that executes the same assembly from the time the application forked, but with a different memory space.
+If you know how Unix operates, you know that the job of this library is to run `fork` and `exec`. Well, if you have ever wondered why creating a process on Unix-based systems uses a function called `fork`, it's because under the hood, a process is like a thread that executes the same assembly from the time the application forked, but with a different memory space.
 
-Why is this important to mention here? Our Unix API has a `PID` manager that keeps track of active process IDs, however an issue might arise, when your application forks. In most cases, you are probably going to make your application use fork in a way, where the child is always busy, so that no further assembly is executed. However, if this isn't the case our library WILL break your unmanaged child's functionality.
+Why is this important to mention here? Our Unix API has a `PID` manager that keeps track of active process IDs; however, an issue might arise when your application forks. In most cases, you are probably going to make your application use fork in a way where the child is always busy, so that no further assembly is executed. However, if this isn't the case, our library WILL break your unmanaged child's functionality.
 
-Why is that? Because we want all processes to be created under the master process, we have specific code that guards all our Unix API from execution from child processes. In practice, we don't know how to manage your unmanaged slave, so instead we will directly kick it into an infinite loop. Keep this in mind if you think of having unmanaged children that can access the code.
+Why is that? Because we want all processes to be created under the master process, we have specific code that guards all our Unix API from execution from child processes. In practice, we don't know how to manage your unmanaged child, so instead we will directly kick it into an infinite loop. Keep this in mind if you think of having unmanaged children that can access the code.
 
