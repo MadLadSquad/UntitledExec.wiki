@@ -60,7 +60,7 @@ You can easily read and write to the child's streams by using the `read` and `wr
 ```cpp
 bool readSTDOUT(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
 bool readSTDERR(uexecstring& buffer, size_t size, size_t& bytesRead) noexcept;
-bool write(UExecStreams stream, uexecstring& buffer, size_t size, size_t& bytesWritten) noexcept;
+bool write(uexecstring& buffer, size_t size, size_t& bytesWritten) noexcept;
 ```
 The first 2 functions simply read from the child process's STDERR or STDOUT. The 3rd function writes to the child's STDIN. For these to function, you must have initialised the runner
 with the needed pipes.
@@ -118,7 +118,7 @@ void execfunc()
     runner.init(args, false, true, false);
     runner.update();
 
-    std::string buff;
+    uexec::uexecstring buff;
     buff.resize(256);
     size_t bytes = 0;
     std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -138,7 +138,7 @@ void execfunc()
     uexec_runner_init(&data, args, false, true, false);
     uexec_runner_update(&data);
 
-    std::string buff;
+    uexec::uexecstring buff;
     buff.resize(256);
     size_t bytes = 0;
 
@@ -166,7 +166,7 @@ When the child exits, there are 2 scenarios:
 
 As said here, to terminate a process we use the `terminate()` function. If an application exits by itself, you generally don't have to do anything except check for its state. It's generally a good idea to do state checks on the process whenever you can.
 
-State checks are simple: simply query the `finished()` function at a good interval. If the function returned `true`, then the process is still running. If `false`, call the `destroy` or `destroyForReuse` functions.
+State checks are simple: simply query the `finished()` function at a good interval. If the function returned `true`, then the process has finished executing. If `false`, the process is still running.
 
 The `destroy` function can be called even if the process hasn't ended execution. In this case, it calls `terminate()`. The function basically puts the class in an unusable state. To check if it's in this state, you can use the `valid()` function. If it is valid and you want to reuse the process, call `destroyForReuse()`. It will reinitialise the class and will mark it as a valid one. After that, you can call `init` again.
 
